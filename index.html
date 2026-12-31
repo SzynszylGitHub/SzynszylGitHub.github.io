@@ -3,89 +3,845 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXUS - Kinematyka Ramienia</title>
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-    <link href="[https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Inter:wght@300;400;600&display=swap](https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Inter:wght@300;400;600&display=swap)" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+    <title>SYSTEM MAGAZYNOWY | Podgląd Motywów UI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Domyślne zmienne CSS dla aktywnego motywu (Ciemny Bursztyn) */
+        :root {
+            --panel-bg-rgb: 20, 18, 16;
+            --panel-opacity: 0.78;
+            --panel-blur: 14px;
+            --border-color: #382e24;
+            --text-color: #f5efe6;
+            --text-muted: rgba(245, 239, 230, 0.65);
+            --accent-color: #f59e0b;
+            --accent-rgb: 245, 158, 11;
+            --scrap-color: #fb923c;
+            --scrap-rgb: 251, 146, 60;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text-color);
+            background-color: #090a0c;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Stylowe panele w konwencji glassmorphism */
+        .wms-panel {
+            background-color: rgba(var(--panel-bg-rgb), var(--panel-opacity));
+            backdrop-filter: blur(var(--panel-blur));
+            -webkit-backdrop-filter: blur(var(--panel-blur));
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, backdrop-filter 0.15s ease;
+        }
+
+        .wms-subpanel {
+            background-color: rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--border-color);
+            transition: border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+        }
+
+        .wms-card {
+            background-color: rgba(0, 0, 0, 0.26);
+            border: 1.5px solid var(--border-color);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .wms-card:hover {
+            border-color: rgba(var(--accent-rgb), 0.7);
+            transform: translateY(-2px);
+            background-color: rgba(var(--panel-bg-rgb), 0.9);
+        }
+
+        .wms-card.active {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 1px var(--accent-color), 0 0 24px rgba(var(--accent-rgb), 0.25);
+            background-color: rgba(var(--panel-bg-rgb), 0.92);
+        }
+
+        .wms-card.active-scrap {
+            border-color: var(--scrap-color);
+            box-shadow: 0 0 0 1px var(--scrap-color), 0 0 24px rgba(var(--scrap-rgb), 0.28);
+            background-color: rgba(var(--panel-bg-rgb), 0.92);
+        }
+
+        .accent-btn {
+            background-color: rgba(var(--accent-rgb), 0.16);
+            border: 1px solid var(--accent-color);
+            color: var(--text-color);
+            box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.15);
+            transition: all 0.2s ease;
+        }
+
+        .accent-btn:hover {
+            background-color: rgba(var(--accent-rgb), 0.28);
+            box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.3);
+        }
+
+        .theme-btn {
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: #e2e8f0;
+            transition: all 0.2s ease;
+        }
+
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .theme-btn.active {
+            border-color: var(--accent-color);
+            background: rgba(var(--accent-rgb), 0.18);
+            color: var(--text-color);
+            box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.25);
+        }
+
+        .scrap-badge {
+            background-color: rgba(var(--scrap-rgb), 0.18);
+            border: 1px solid var(--scrap-color);
+            color: var(--scrap-color);
+        }
+
+        /* Stylizacja suwaków */
+        input[type="range"] {
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        /* Animacja powiadomienia Toast */
+        @keyframes toastIn {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-show {
+            animation: toastIn 0.22s ease forwards;
+        }
+    </style>
 </head>
-<body>
+<body class="relative flex flex-col justify-between">
 
-    <!-- GÓRNY PASEK NAWIGACYJNY -->
-    <nav class="tech-navbar">
-        <div class="nav-brand">
-            <span class="icon-logo">⬢</span> NEXUS
-        </div>
-        
-        <ul class="nav-menu module-list">
-            <li data-target="node-base">Baza & Zasilanie</li>
-            <li data-target="node-motor" class="active">Serwomotor AC</li>
-            <li data-target="node-gearbox">Przekładnia Falowa</li>
-            <li data-target="node-effector">Efektor & Sensory</li>
-        </ul>
-        
-        <div class="nav-actions">
-            <button class="nav-btn-action">SYSTEM ONLINE ↗</button>
-        </div>
-    </nav>
+    <!-- Proceduralne, klimatyczne tło SVG imitujące ciemny magazyn z perspektywą i regałami (działa offline) -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none">
+        <svg class="w-full h-full object-cover" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Gradient nieba/sufitu -->
+                <linearGradient id="bgWall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#07090b"/>
+                    <stop offset="50%" stop-color="#111519"/>
+                    <stop offset="100%" stop-color="#080a0c"/>
+                </linearGradient>
+                <!-- Gradient podłogi betonowej z refleksami -->
+                <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#15191d"/>
+                    <stop offset="45%" stop-color="#1e2226"/>
+                    <stop offset="100%" stop-color="#0f1114"/>
+                </linearGradient>
+                <!-- Stożek ciepłego światła przemysłowego -->
+                <radialGradient id="lampGlow" cx="50%" cy="22%" r="48%">
+                    <stop offset="0%" stop-color="#ffd599" stop-opacity="0.34"/>
+                    <stop offset="40%" stop-color="#d49b54" stop-opacity="0.1"/>
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Światło na podłodze -->
+                <radialGradient id="floorSheen" cx="50%" cy="55%" r="35%">
+                    <stop offset="0%" stop-color="#f5c98c" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Ciemnienie winietą -->
+                <radialGradient id="vignette" cx="50%" cy="50%" r="65%">
+                    <stop offset="40%" stop-color="#000000" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0.72"/>
+                </radialGradient>
+            </defs>
 
-    <!-- GŁÓWNY EKRAN: SEKCJA SZCZEGÓŁÓW (Kompaktowa) -->
-    <main id="product-details" class="details-section">
-        <div class="details-content-wrapper fade-transition">
-            <div class="details-grid">
-                
-                <!-- LEWA STRONA: Obrazek Silnika -->
-                <div class="image-column">
-                    <div class="image-container" id="detail-image-box">
-                        <div class="glow-effect"></div>
-                        
-                        <!-- ZDJĘCIE (Aby użyć: zmień display na "block" i ukryj .placeholder-content) -->
-                        <img src="" alt="" id="dynamic-img" style="display:none; width:100%; height:100%; object-fit:cover; position: relative; z-index: 5;">
-                        
-                        <div class="placeholder-content">
-                            <span class="placeholder-icon">⚡</span>
-                            <span class="blueprint-text" id="blueprint-text">WIZUALIZACJA: NAPĘD</span>
-                        </div>
+            <!-- Tło główne -->
+            <rect width="1920" height="1080" fill="url(#bgWall)"/>
+
+            <!-- Konstrukcja sufitu w perspektywie -->
+            <polygon points="0,0 1920,0 1120,420 800,420" fill="#0d1013"/>
+            <g stroke="#1b2229" stroke-width="4" opacity="0.7">
+                <line x1="150" y1="0" x2="840" y2="420"/>
+                <line x1="480" y1="0" x2="895" y2="420"/>
+                <line x1="960" y1="0" x2="960" y2="420"/>
+                <line x1="1440" y1="0" x2="1025" y2="420"/>
+                <line x1="1770" y1="0" x2="1080" y2="420"/>
+            </g>
+            <!-- Poprzeczki sufitowe -->
+            <g stroke="#171c22" stroke-width="5">
+                <line x1="120" y1="90" x2="1800" y2="90"/>
+                <line x1="360" y1="200" x2="1560" y2="200"/>
+                <line x1="560" y1="290" x2="1360" y2="290"/>
+                <line x1="690" y1="355" x2="1230" y2="355"/>
+            </g>
+
+            <!-- Podłoga z liniami BHP -->
+            <polygon points="0,1080 1920,1080 1120,620 800,620" fill="url(#floorGrad)"/>
+            <ellipse cx="960" cy="760" rx="520" ry="220" fill="url(#floorSheen)"/>
+            <!-- Żółte linie prowadzące w głównym holu -->
+            <line x1="380" y1="1080" x2="865" y2="620" stroke="#c9932c" stroke-width="7" opacity="0.42" stroke-dasharray="28,8"/>
+            <line x1="1540" y1="1080" x2="1055" y2="620" stroke="#c9932c" stroke-width="7" opacity="0.42" stroke-dasharray="28,8"/>
+
+            <!-- Tylna ściana magazynu -->
+            <rect x="800" y="420" width="320" height="200" fill="#101418" stroke="#1e252d" stroke-width="2"/>
+            <rect x="910" y="510" width="100" height="110" fill="#0b0d10" stroke="#222a33" stroke-width="2"/>
+
+            <!-- LEWE REGAŁY W PERSPEKTYWIE -->
+            <g>
+                <!-- Głębia lewego bloku -->
+                <polygon points="0,0 800,420 800,620 0,1080" fill="#111316"/>
+                <!-- Kartony / palety na lewych regałach (warstwy) -->
+                <polygon points="40,120 260,215 260,330 40,260" fill="#3a2c1e" opacity="0.85"/>
+                <polygon points="40,310 260,370 260,490 40,470" fill="#463423" opacity="0.8"/>
+                <polygon points="40,530 260,520 260,645 40,710" fill="#302418" opacity="0.9"/>
+                <polygon points="40,765 260,680 260,800 40,940" fill="#4a3724" opacity="0.8"/>
+
+                <polygon points="310,235 495,305 495,390 310,340" fill="#423121" opacity="0.85"/>
+                <polygon points="310,385 495,415 495,500 310,495" fill="#2f2318" opacity="0.85"/>
+                <polygon points="310,540 495,530 495,610 310,645" fill="#3c2d1f" opacity="0.85"/>
+                <polygon points="310,695 495,635 495,715 310,805" fill="#33261a" opacity="0.8"/>
+
+                <polygon points="540,322 690,380 690,445 540,410" fill="#38291c" opacity="0.75"/>
+                <polygon points="540,440 690,460 690,525 540,520" fill="#473524" opacity="0.75"/>
+                <polygon points="540,550 690,545 690,605 540,635" fill="#2c2116" opacity="0.8"/>
+
+                <!-- Stalowe słupy lewego regału -->
+                <g stroke="#29313a" stroke-width="14">
+                    <line x1="20" y1="0" x2="20" y2="1080"/>
+                    <line x1="285" y1="150" x2="285" y2="915"/>
+                </g>
+                <g stroke="#232a33" stroke-width="9">
+                    <line x1="518" y1="270" x2="518" y2="780"/>
+                    <line x1="705" y1="370" x2="705" y2="675"/>
+                </g>
+                <!-- Poziome belki nośne lewe -->
+                <g stroke="#343d48" stroke-width="7">
+                    <line x1="0" y1="280" x2="800" y2="480"/>
+                    <line x1="0" y1="510" x2="800" y2="530"/>
+                    <line x1="0" y1="740" x2="800" y2="575"/>
+                    <line x1="0" y1="970" x2="800" y2="610"/>
+                </g>
+            </g>
+
+            <!-- PRAWE REGAŁY W PERSPEKTYWIE -->
+            <g>
+                <polygon points="1920,0 1120,420 1120,620 1920,1080" fill="#111316"/>
+                <!-- Kartony / palety na prawych regałach -->
+                <polygon points="1880,120 1660,215 1660,330 1880,260" fill="#3a2c1e" opacity="0.85"/>
+                <polygon points="1880,310 1660,370 1660,490 1880,470" fill="#463423" opacity="0.8"/>
+                <polygon points="1880,530 1660,520 1660,645 1880,710" fill="#302418" opacity="0.9"/>
+                <polygon points="1880,765 1660,680 1660,800 1880,940" fill="#4a3724" opacity="0.8"/>
+
+                <polygon points="1610,235 1425,305 1425,390 1610,340" fill="#423121" opacity="0.85"/>
+                <polygon points="1610,385 1425,415 1425,500 1610,495" fill="#2f2318" opacity="0.85"/>
+                <polygon points="1610,540 1425,530 1425,610 1610,645" fill="#3c2d1f" opacity="0.85"/>
+                <polygon points="1610,695 1425,635 1425,715 1610,805" fill="#33261a" opacity="0.8"/>
+
+                <polygon points="1380,322 1230,380 1230,445 1380,410" fill="#38291c" opacity="0.75"/>
+                <polygon points="1380,440 1230,460 1230,525 1380,520" fill="#473524" opacity="0.75"/>
+                <polygon points="1380,550 1230,545 1230,605 1380,635" fill="#2c2116" opacity="0.8"/>
+
+                <!-- Stalowe słupy prawego regału -->
+                <g stroke="#29313a" stroke-width="14">
+                    <line x1="1900" y1="0" x2="1900" y2="1080"/>
+                    <line x1="1635" y1="150" x2="1635" y2="915"/>
+                </g>
+                <g stroke="#232a33" stroke-width="9">
+                    <line x1="1402" y1="270" x2="1402" y2="780"/>
+                    <line x1="1215" y1="370" x2="1215" y2="675"/>
+                </g>
+                <!-- Poziome belki nośne prawe -->
+                <g stroke="#343d48" stroke-width="7">
+                    <line x1="1920" y1="280" x2="1120" y2="480"/>
+                    <line x1="1920" y1="510" x2="1120" y2="530"/>
+                    <line x1="1920" y1="740" x2="1120" y2="575"/>
+                    <line x1="1920" y1="970" x2="1120" y2="610"/>
+                </g>
+            </g>
+
+            <!-- Oświetlenie sufitowe (lampy sodowe / LED) -->
+            <g fill="#ffefc7">
+                <ellipse cx="760" cy="115" rx="34" ry="10" opacity="0.9"/>
+                <ellipse cx="1160" cy="115" rx="34" ry="10" opacity="0.9"/>
+                <ellipse cx="825" cy="225" rx="22" ry="7" opacity="0.8"/>
+                <ellipse cx="1095" cy="225" rx="22" ry="7" opacity="0.8"/>
+                <ellipse cx="875" cy="310" rx="14" ry="4.5" opacity="0.7"/>
+                <ellipse cx="1045" cy="310" rx="14" ry="4.5" opacity="0.7"/>
+                <ellipse cx="910" cy="368" rx="9" ry="3" opacity="0.6"/>
+                <ellipse cx="1010" cy="368" rx="9" ry="3" opacity="0.6"/>
+            </g>
+
+            <!-- Poświata lamp i winieta -->
+            <rect width="1920" height="1080" fill="url(#lampGlow)"/>
+            <rect width="1920" height="1080" fill="url(#vignette)"/>
+        </svg>
+    </div>
+
+    <!-- GÓRNY PASEK NARZĘDZI (SWITCHER MOTYWÓW + KONTROLKI) -->
+    <header class="w-full px-3 sm:px-6 pt-3 sm:pt-4">
+        <div class="max-w-7xl mx-auto wms-panel rounded-2xl p-3 sm:px-5 sm:py-3.5 flex flex-col gap-3">
+            <!-- Wiersz 1: Tytuł, status i przycisk kopiowania CSS -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(var(--accent-rgb), 0.16); border: 1px solid var(--accent-color);">
+                        <svg class="w-5 h-5" style="color: var(--accent-color);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-semibold tracking-wide uppercase">
+                            SYSTEM MAGAZYNOWY <span class="opacity-40 mx-1.5">|</span> Podgląd Motywów UI
+                        </h1>
+                        <p class="text-[11px] opacity-65">Interaktywny tester palet kolorystycznych dla terminali WMS</p>
                     </div>
                 </div>
 
-                <!-- PRAWA STRONA: Opis -->
-                <div class="info-column">
-                    <div class="info-card glass-panel">
-                        <!-- Tytuł przeniesiony do wnętrza karty by oszczędzić miejsce -->
-                        <h3 id="detail-main-title">SERWOMOTOR AC & PRECYZYJNA KONTROLA</h3>
-                        <p id="detail-full-desc" class="desc-text-large">
-                            Wysokoobrotowy serwomotor AC z 3-fazowym zasilaniem. Dzięki wykorzystaniu enkodera absolutnego (szklana tarcza i sensor optyczny), układ zapewnia bezbłędne śledzenie pozycji kątowej nawet po zaniku zasilania. Zamknięta pętla sprzężenia zwrotnego (Feedback Loop) pozwala na ekstremalnie precyzyjne sterowanie ramieniem robota, minimalizując drgania i maksymalizując moment obrotowy.
-                        </p>
-                    </div>
-
-                    <div class="specs-grid" id="detail-specs-grid">
-                        <div class="spec-item glass-panel">
-                            <span class="spec-label">ZASILANIE</span>
-                            <span class="spec-val">3-Phase AC</span>
-                        </div>
-                        <div class="spec-item glass-panel">
-                            <span class="spec-label">ENKODER</span>
-                            <span class="spec-val">Optyczny (Abs.)</span>
-                        </div>
-                        <div class="spec-item glass-panel">
-                            <span class="spec-label">CHŁODZENIE</span>
-                            <span class="spec-val">Radiator & Finy</span>
-                        </div>
-                        <div class="spec-item glass-panel">
-                            <span class="spec-label">ZASTOSOWANIE</span>
-                            <span class="spec-val">Oś Kinematyczna</span>
-                        </div>
-                    </div>
-
-                    <div class="action-row">
-                        <button class="btn-primary sharp-btn">ZOBACZ PEŁNĄ DOKUMENTACJĘ ↗</button>
-                    </div>
+                <!-- Mini-panel kontrolny: suwaki + kopiuj CSS -->
+                <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <span class="opacity-75 whitespace-nowrap">Krycie:</span>
+                        <input id="opacitySlider" type="range" min="0.4" max="0.98" step="0.02" value="0.78" class="w-20 sm:w-24">
+                        <span id="opacityVal" class="font-mono w-9 text-right opacity-90">78%</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <span class="opacity-75 whitespace-nowrap">Rozmycie:</span>
+                        <input id="blurSlider" type="range" min="0" max="28" step="1" value="14" class="w-20 sm:w-24">
+                        <span id="blurVal" class="font-mono w-10 text-right opacity-90">14px</span>
+                    </label>
+                    <button id="copyCssBtn" class="accent-btn px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5 text-xs whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        Kopiuj zmienne CSS
+                    </button>
                 </div>
             </div>
+
+            <!-- Wiersz 2: Przyciski wyboru 6 motywów -->
+            <div id="themeButtons" class="flex flex-wrap items-center gap-2 pt-2 border-t" style="border-color: var(--border-color);">
+                <!-- Generowane dynamicznie przez JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- GŁÓWNY PODGLĄD UI MAGAZYNU (UKŁAD 3-KOLUMNOWY GLASSMORPHISM) -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex items-center">
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+
+            <!-- LEWY PANEL: FILTRY / KATEGORIA -->
+            <aside class="lg:col-span-3 wms-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: var(--border-color);">
+                    <h2 class="text-xs font-semibold tracking-widest uppercase opacity-80">FILTRY / KATEGORIA</h2>
+                    <span class="w-2 h-2 rounded-full" style="background-color: var(--accent-color);"></span>
+                </div>
+
+                <!-- Filtr: Typ -->
+                <div class="wms-subpanel rounded-xl p-3.5 flex items-center justify-between hover:border-opacity-100 cursor-pointer">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider opacity-60">Typ</div>
+                        <div class="text-base font-semibold mt-0.5">Ocynk</div>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center opacity-70" style="background: rgba(255,255,255,0.05);">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Filtr: Element -->
+                <div class="wms-subpanel rounded-xl p-3.5 flex items-center justify-between cursor-pointer">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider opacity-60">Element</div>
+                        <div class="text-base font-semibold mt-0.5">Arkusz</div>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center opacity-70" style="background: rgba(255,255,255,0.05);">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Dodatkowa informacja o terminalu -->
+                <div class="mt-auto pt-4 border-t flex items-center justify-between text-[11px] opacity-60" style="border-color: var(--border-color);">
+                    <span>Terminal: BL-04</span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online
+                    </span>
+                </div>
+            </aside>
+
+            <!-- ŚRODKOWY PANEL: SIATKA KART ELEMENTÓW -->
+            <section class="lg:col-span-5 wms-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: var(--border-color);">
+                    <h2 class="text-xs font-semibold tracking-widest uppercase opacity-80">ARKUSZE NA STANIE (3)</h2>
+                    <span class="text-[11px] opacity-60">Kliknij kartę, aby podejrzeć</span>
+                </div>
+
+                <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+                    <!-- Karty renderowane dynamicznie przez JS -->
+                </div>
+            </section>
+
+            <!-- PRAWY PANEL: SZCZEGÓŁY ELEMENTU -->
+            <section class="lg:col-span-4 wms-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: var(--border-color);">
+                    <h2 class="text-xs font-semibold tracking-widest uppercase opacity-80">SZCZEGÓŁY ELEMENTU</h2>
+                    <span id="detailScrapBadge" class="hidden scrap-badge text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">⚠ ODPAD</span>
+                </div>
+
+                <!-- Większa grafika SVG wybranego arkusza -->
+                <div id="detailPreviewBox" class="wms-subpanel rounded-xl p-4 flex items-center justify-center min-h-[150px] relative overflow-hidden">
+                    <!-- Wstawiane przez JS -->
+                </div>
+
+                <!-- Lista szczegółów -->
+                <div class="space-y-2.5 text-sm">
+                    <div class="flex justify-between items-center py-1 border-b border-white/5">
+                        <span class="opacity-65">Typ:</span>
+                        <span id="detailType" class="font-medium">Arkusz</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-white/5">
+                        <span class="opacity-65">Gatunek:</span>
+                        <span id="detailGrade" class="font-medium">Ocynk</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-white/5">
+                        <span class="opacity-65">Wymiary:</span>
+                        <span id="detailDimensions" class="font-mono font-medium">50 x 20 mm</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-white/5">
+                        <span class="opacity-65">Zostało:</span>
+                        <span id="detailQuantity" class="font-bold text-base">2 szt.</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-white/5">
+                        <span class="opacity-65">Odpad:</span>
+                        <span id="detailScrapText" class="font-semibold">Tak</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1">
+                        <span class="opacity-65">Data przyjęcia:</span>
+                        <span id="detailDate" class="font-mono opacity-90">31.12.2026</span>
+                    </div>
+                </div>
+
+                <!-- Przycisk edycji ilości -->
+                <button id="editQtyBtn" class="accent-btn mt-auto w-full py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                    Edytuj ilość
+                </button>
+            </section>
+
         </div>
     </main>
 
-    <script src="js/script.js"></script>
+    <!-- DOLNY PASEK Z PRÓBKAMI KOLORÓW (HEX SWATCHES) -->
+    <footer class="w-full px-3 sm:px-6 pb-3 sm:pb-4">
+        <div class="max-w-7xl mx-auto wms-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs opacity-70">
+                Aktywny motyw: <strong id="activeThemeName" class="opacity-100">Ciemny Bursztyn</strong>
+                <span class="hidden sm:inline opacity-60 ml-2">(kliknij próbkę, aby skopiować HEX)</span>
+            </div>
+            <div id="swatchesRow" class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Generowane dynamicznie przez JS -->
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL EDYCJI ILOŚCI -->
+    <div id="qtyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px);">
+        <div class="wms-panel rounded-2xl p-5 w-full max-w-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-semibold text-base">Edytuj ilość sztuk</h3>
+                <button id="closeModalBtn" class="opacity-60 hover:opacity-100 text-lg leading-none px-1">&times;</button>
+            </div>
+            <p id="modalItemLabel" class="text-xs opacity-70">Ocynk • 50 x 20 mm (ODPAD)</p>
+            <div class="flex items-center justify-center gap-3 py-2">
+                <button id="decQtyBtn" class="wms-subpanel w-11 h-11 rounded-xl text-xl font-bold hover:border-opacity-100">−</button>
+                <input id="qtyInput" type="number" min="0" max="9999" value="2" class="wms-subpanel w-24 h-11 rounded-xl text-center text-xl font-bold focus:outline-none">
+                <button id="incQtyBtn" class="wms-subpanel w-11 h-11 rounded-xl text-xl font-bold hover:border-opacity-100">+</button>
+            </div>
+            <div class="flex gap-2.5 pt-1">
+                <button id="cancelQtyBtn" class="wms-subpanel flex-1 py-2 rounded-xl text-sm font-medium">Anuluj</button>
+                <button id="saveQtyBtn" class="accent-btn flex-1 py-2 rounded-xl text-sm font-semibold">Zapisz</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST POWIADOMIENIE -->
+    <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl text-xs font-medium shadow-2xl border" style="background: rgba(15, 17, 22, 0.95); border-color: var(--accent-color); color: var(--text-color);">
+        Skopiowano do schowka
+    </div>
+
+    <script>
+        // Definicje 6 motywów kolorystycznych
+        const themes = [
+            {
+                id: 'amber',
+                name: 'Ciemny Bursztyn',
+                bg: '#141210',
+                border: '#382e24',
+                text: '#f5efe6',
+                accent: '#f59e0b',
+                scrap: '#fb923c'
+            },
+            {
+                id: 'mint',
+                name: 'Industrial Mint',
+                bg: '#0e1716',
+                border: '#233b38',
+                text: '#e6f2f0',
+                accent: '#2dd4bf',
+                scrap: '#f43f5e'
+            },
+            {
+                id: 'titanium',
+                name: 'Titanium & Cyan',
+                bg: '#10141a',
+                border: '#283445',
+                text: '#f1f5f9',
+                accent: '#38bdf8',
+                scrap: '#fbbf24'
+            },
+            {
+                id: 'carbon',
+                name: 'Carbon & Safety Green',
+                bg: '#121412',
+                border: '#2a302a',
+                text: '#efefef',
+                accent: '#4ade80',
+                scrap: '#fb923c'
+            },
+            {
+                id: 'indigo',
+                name: 'Deep Indigo',
+                bg: '#0f111a',
+                border: '#262a40',
+                text: '#e2e8f0',
+                accent: '#818cf8',
+                scrap: '#f59e0b'
+            },
+            {
+                id: 'copper',
+                name: 'Warm Graphite & Copper',
+                bg: '#171412',
+                border: '#332b26',
+                text: '#f5f0eb',
+                accent: '#d97736',
+                scrap: '#ef4444'
+            }
+        ];
+
+        // Dane kart elementów magazynowych
+        const items = [
+            {
+                id: 1,
+                type: 'Arkusz',
+                grade: 'Ocynk',
+                dimensions: '210 x 400 mm',
+                wLabel: '210 mm',
+                hLabel: '400 mm',
+                qty: 7,
+                scrap: false,
+                date: '31.12.2026'
+            },
+            {
+                id: 2,
+                type: 'Arkusz',
+                grade: 'Ocynk',
+                dimensions: '100 x 200 mm',
+                wLabel: '100 mm',
+                hLabel: '200 mm',
+                qty: 6,
+                scrap: false,
+                date: '31.12.2026'
+            },
+            {
+                id: 3,
+                type: 'Arkusz',
+                grade: 'Ocynk',
+                dimensions: '50 x 20 mm',
+                wLabel: '50 mm',
+                hLabel: '20 mm',
+                qty: 2,
+                scrap: true,
+                date: '31.12.2026'
+            }
+        ];
+
+        let currentTheme = themes[0];
+        let selectedItemId = 3; // Karta 3 domyślnie aktywna
+
+        // Konwersja HEX na "R, G, B" dla zmiennych rgba()
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            const bigint = parseInt(clean, 16);
+            const r = (bigint >> 16) & 255;
+            const g = (bigint >> 8) & 255;
+            const b = bigint & 255;
+            return `${r}, ${g}, ${b}`;
+        }
+
+        // Powiadomienie toast
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('toast-show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('toast-show');
+            }, 2200);
+        }
+
+        // Kopiowanie do schowka (kompatybilne z iFrame)
+        function copyToClipboard(text, message) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(message);
+            } catch (err) {
+                showToast('Nie udało się skopiować');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Generator realistycznego SVG arkusza blachy ocynkowanej
+        function getSheetSvg(item, large = false) {
+            const cls = large ? 'w-56 h-36' : 'w-full h-24';
+            if (item.scrap) {
+                // Arkusz odpadu z wycięciem
+                return `
+                <svg class="${cls}" viewBox="0 0 180 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="metalScrap" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#cbd5e1"/>
+                            <stop offset="45%" stop-color="#8b97a8"/>
+                            <stop offset="100%" stop-color="#475569"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Grubość boku -->
+                    <polygon points="22,62 92,92 158,60 158,66 92,98 22,68" fill="#334155"/>
+                    <!-- Powierzchnia z wycięciem -->
+                    <polygon points="22,62 88,30 158,60 124,77 104,67 84,77 105,86 92,92" fill="url(#metalScrap)" stroke="#e2e8f0" stroke-opacity="0.45" stroke-width="1"/>
+                    ${large ? `<text x="38" y="92" fill="#e2e8f0" font-size="10" font-family="monospace" opacity="0.85">${item.wLabel}</text>
+                               <text x="128" y="90" fill="#e2e8f0" font-size="10" font-family="monospace" opacity="0.85">${item.hLabel}</text>` : ''}
+                </svg>`;
+            }
+            // Stos pełnych arkuszy
+            return `
+            <svg class="${cls}" viewBox="0 0 180 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="metalTop" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#e2e8f0"/>
+                        <stop offset="40%" stop-color="#94a3b8"/>
+                        <stop offset="100%" stop-color="#475569"/>
+                    </linearGradient>
+                </defs>
+                <!-- Warstwy stosu -->
+                <polygon points="20,66 90,98 160,64 160,72 90,104 20,74" fill="#334155"/>
+                <polygon points="20,61 90,93 160,59 160,65 90,97 20,67" fill="#64748b"/>
+                <!-- Górny arkusz -->
+                <polygon points="20,56 90,24 160,56 90,88" fill="url(#metalTop)" stroke="#f8fafc" stroke-opacity="0.5" stroke-width="1"/>
+                <!-- Lekki połysk -->
+                <polygon points="62,37 95,22 128,38 90,62" fill="#ffffff" opacity="0.14"/>
+                ${large ? `<text x="32" y="92" fill="#e2e8f0" font-size="10" font-family="monospace" opacity="0.85">${item.wLabel}</text>
+                           <text x="125" y="92" fill="#e2e8f0" font-size="10" font-family="monospace" opacity="0.85">${item.hLabel}</text>` : ''}
+            </svg>`;
+        }
+
+        // Aplikowanie wybranego motywu
+        function applyTheme(theme) {
+            currentTheme = theme;
+            const root = document.documentElement;
+            root.style.setProperty('--panel-bg-rgb', hexToRgb(theme.bg));
+            root.style.setProperty('--border-color', theme.border);
+            root.style.setProperty('--text-color', theme.text);
+            root.style.setProperty('--accent-color', theme.accent);
+            root.style.setProperty('--accent-rgb', hexToRgb(theme.accent));
+            root.style.setProperty('--scrap-color', theme.scrap);
+            root.style.setProperty('--scrap-rgb', hexToRgb(theme.scrap));
+
+            document.getElementById('activeThemeName').textContent = theme.name;
+            renderThemeButtons();
+            renderSwatches();
+            renderDetails();
+        }
+
+        // Renderowanie przycisków motywów
+        function renderThemeButtons() {
+            const container = document.getElementById('themeButtons');
+            container.innerHTML = themes.map(t => `
+                <button onclick="applyTheme(themes.find(x => x.id === '${t.id}'))"
+                    class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 ${t.id === currentTheme.id ? 'active' : ''}">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${t.accent}; box-shadow: 0 0 6px ${t.accent};"></span>
+                    ${t.name}
+                </button>
+            `).join('');
+        }
+
+        // Renderowanie dolnych próbek HEX
+        function renderSwatches() {
+            const container = document.getElementById('swatchesRow');
+            const swatches = [
+                { label: 'Tło', hex: currentTheme.bg },
+                { label: 'Ramka', hex: currentTheme.border },
+                { label: 'Tekst', hex: currentTheme.text },
+                { label: 'Akcent', hex: currentTheme.accent },
+                { label: 'Odpad', hex: currentTheme.scrap }
+            ];
+            container.innerHTML = swatches.map(s => `
+                <button onclick="copyToClipboard('${s.hex}', 'Skopiowano ${s.label}: ${s.hex}')"
+                    class="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-white/10 bg-black/25 hover:bg-black/45 transition text-[11px]"
+                    title="Kliknij, aby skopiować ${s.hex}">
+                    <span class="w-3.5 h-3.5 rounded border border-white/20" style="background-color: ${s.hex};"></span>
+                    <span class="opacity-65">${s.label}:</span>
+                    <span class="font-mono font-medium">${s.hex}</span>
+                </button>
+            `).join('');
+        }
+
+        // Renderowanie siatki kart w środkowym panelu
+        function renderCards() {
+            const grid = document.getElementById('cardsGrid');
+            grid.innerHTML = items.map(item => {
+                const isActive = item.id === selectedItemId;
+                const activeClass = isActive ? (item.scrap ? 'active-scrap' : 'active') : '';
+                return `
+                    <div onclick="selectItem(${item.id})" class="wms-card rounded-xl p-3.5 flex flex-col items-center justify-between text-center ${activeClass}">
+                        <div class="w-full flex items-center justify-between gap-1 mb-1">
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white/10">${item.grade}</span>
+                            ${item.scrap ? `<span class="scrap-badge text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">ODPAD</span>` : ''}
+                        </div>
+                        <div class="my-1 w-full flex items-center justify-center">
+                            ${getSheetSvg(item, false)}
+                        </div>
+                        <div class="w-full pt-2 border-t border-white/10">
+                            <div class="font-mono text-xs font-medium opacity-90">${item.dimensions}</div>
+                            <div class="mt-1 text-lg font-bold" style="${item.scrap ? 'color: var(--scrap-color);' : ''}">
+                                ${item.scrap ? `Zostało: ${item.qty} szt.` : `${item.qty} szt.`}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Wybór karty i aktualizacja prawego panelu
+        function selectItem(id) {
+            selectedItemId = id;
+            renderCards();
+            renderDetails();
+        }
+
+        function renderDetails() {
+            const item = items.find(i => i.id === selectedItemId);
+            if (!item) return;
+
+            document.getElementById('detailPreviewBox').innerHTML = getSheetSvg(item, true);
+            document.getElementById('detailType').textContent = item.type;
+            document.getElementById('detailGrade').textContent = item.grade;
+            document.getElementById('detailDimensions').textContent = item.dimensions;
+            document.getElementById('detailQuantity').textContent = `${item.qty} szt.`;
+            document.getElementById('detailDate').textContent = item.date;
+
+            const scrapBadge = document.getElementById('detailScrapBadge');
+            const scrapText = document.getElementById('detailScrapText');
+            if (item.scrap) {
+                scrapBadge.classList.remove('hidden');
+                scrapText.textContent = 'Tak';
+                scrapText.style.color = 'var(--scrap-color)';
+            } else {
+                scrapBadge.classList.add('hidden');
+                scrapText.textContent = 'Nie';
+                scrapText.style.color = 'var(--text-color)';
+            }
+        }
+
+        // Suwaki Krycie i Rozmycie
+        document.getElementById('opacitySlider').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            document.documentElement.style.setProperty('--panel-opacity', val);
+            document.getElementById('opacityVal').textContent = `${Math.round(val * 100)}%`;
+        });
+
+        document.getElementById('blurSlider').addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            document.documentElement.style.setProperty('--panel-blur', `${val}px`);
+            document.getElementById('blurVal').textContent = `${val}px`;
+        });
+
+        // Kopiowanie gotowego bloku :root CSS
+        document.getElementById('copyCssBtn').addEventListener('click', () => {
+            const opacity = document.getElementById('opacitySlider').value;
+            const blur = document.getElementById('blurSlider').value;
+            const cssBlock = `/* Motyw: ${currentTheme.name} */
+:root {
+  --panel-bg: ${currentTheme.bg};
+  --panel-opacity: ${opacity};
+  --panel-blur: ${blur}px;
+  --border-color: ${currentTheme.border};
+  --text-color: ${currentTheme.text};
+  --accent-color: ${currentTheme.accent};
+  --scrap-color: ${currentTheme.scrap};
+}`;
+            copyToClipboard(cssBlock, `Skopiowano zmienne CSS (${currentTheme.name})`);
+        });
+
+        // Obsługa modalu edycji ilości
+        const qtyModal = document.getElementById('qtyModal');
+        const qtyInput = document.getElementById('qtyInput');
+
+        document.getElementById('editQtyBtn').addEventListener('click', () => {
+            const item = items.find(i => i.id === selectedItemId);
+            document.getElementById('modalItemLabel').textContent = `${item.grade} • ${item.dimensions}${item.scrap ? ' (ODPAD)' : ''}`;
+            qtyInput.value = item.qty;
+            qtyModal.classList.remove('hidden');
+            qtyModal.classList.add('flex');
+        });
+
+        function closeModal() {
+            qtyModal.classList.add('hidden');
+            qtyModal.classList.remove('flex');
+        }
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('cancelQtyBtn').addEventListener('click', closeModal);
+        document.getElementById('decQtyBtn').addEventListener('click', () => {
+            qtyInput.value = Math.max(0, (parseInt(qtyInput.value, 10) || 0) - 1);
+        });
+        document.getElementById('incQtyBtn').addEventListener('click', () => {
+            qtyInput.value = (parseInt(qtyInput.value, 10) || 0) + 1;
+        });
+        document.getElementById('saveQtyBtn').addEventListener('click', () => {
+            const item = items.find(i => i.id === selectedItemId);
+            item.qty = Math.max(0, parseInt(qtyInput.value, 10) || 0);
+            renderCards();
+            renderDetails();
+            closeModal();
+            showToast(`Zaktualizowano ilość: ${item.qty} szt.`);
+        });
+
+        // Inicjalizacja aplikacji
+        applyTheme(themes[0]);
+        renderCards();
+        renderDetails();
+    </script>
 </body>
 </html>
